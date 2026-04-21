@@ -8,18 +8,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
-/**
- * API Client for making HTTP requests to TMDB API.
- * Uses Java 11+ modern HttpClient for efficient requests.
- */
 public class ApiClient {
     private final HttpClient httpClient;
     private final String baseUrl;
     private final String apiKey;
 
-    /**
-     * Constructor initializes the HTTP client
-     */
     public ApiClient() {
         this.baseUrl = Constants.BASE_URL;
         this.apiKey = Constants.API_KEY;
@@ -30,13 +23,6 @@ public class ApiClient {
                 .build();
     }
 
-    /**
-     * Make a GET request to the specified endpoint
-     * @param endpoint The API endpoint (e.g., "/search/movie")
-     * @param queryString The query string parameters (e.g., "query=batman&page=1")
-     * @return JSON response string
-     * @throws Exception if request fails
-     */
     public String get(String endpoint, String queryString) throws Exception {
         String url = buildUrl(endpoint, queryString);
 
@@ -58,22 +44,10 @@ public class ApiClient {
         return response.body();
     }
 
-    /**
-     * Make a GET request to the specified endpoint without additional query params
-     * @param endpoint The API endpoint
-     * @return JSON response string
-     * @throws Exception if request fails
-     */
     public String get(String endpoint) throws Exception {
         return get(endpoint, "");
     }
 
-    /**
-     * Build the full URL with API key and query parameters
-     * @param endpoint The API endpoint
-     * @param queryString Additional query parameters
-     * @return Full URL string
-     */
     private String buildUrl(String endpoint, String queryString) {
         StringBuilder url = new StringBuilder(baseUrl);
         url.append(endpoint);
@@ -86,11 +60,6 @@ public class ApiClient {
         return url.toString();
     }
 
-    /**
-     * URL encode a string for use in query parameters
-     * @param value The string to encode
-     * @return URL encoded string
-     */
     public static String urlEncode(String value) {
         try {
             return java.net.URLEncoder.encode(value, "UTF-8");

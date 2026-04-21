@@ -1,9 +1,5 @@
 package moviesearch.models;
 
-/**
- * Movie class extending Media with additional movie-specific attributes.
- * Represents a movie with overview, language, trailer URL, and poster.
- */
 public class Movie extends Media {
     private String overview;
     private String language;
@@ -11,16 +7,10 @@ public class Movie extends Media {
     private String posterPath;
     private String originalLanguage;
 
-    /**
-     * Default constructor
-     */
     public Movie() {
         super();
     }
 
-    /**
-     * Parameterized constructor
-     */
     public Movie(int id, String title, String releaseDate, double rating,
                  String overview, String language, String posterPath) {
         super(id, title, releaseDate, rating);
@@ -29,7 +19,6 @@ public class Movie extends Media {
         this.posterPath = posterPath;
     }
 
-    // Getters and Setters
     public String getOverview() {
         return overview;
     }
@@ -70,10 +59,6 @@ public class Movie extends Media {
         this.originalLanguage = originalLanguage;
     }
 
-    /**
-     * Get full poster URL
-     * @return Full URL to the movie poster image
-     */
     public String getFullPosterUrl() {
         if (posterPath != null && !posterPath.isEmpty()) {
             return "https://image.tmdb.org/t/p/w500" + posterPath;
@@ -86,11 +71,6 @@ public class Movie extends Media {
         return "Movie";
     }
 
-    /**
-     * Get a truncated overview for table display
-     * @param maxLength Maximum characters to show
-     * @return Truncated overview string
-     */
     public String getTruncatedOverview(int maxLength) {
         if (overview == null || overview.isEmpty()) {
             return "N/A";
@@ -101,10 +81,6 @@ public class Movie extends Media {
         return overview.substring(0, maxLength - 3) + "...";
     }
 
-    /**
-     * Get formatted trailer URL for display
-     * @return Trailer URL or "N/A" if not available
-     */
     public String getDisplayTrailerUrl() {
         if (trailerUrl != null && !trailerUrl.isEmpty()) {
             return trailerUrl;

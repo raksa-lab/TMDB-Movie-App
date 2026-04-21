@@ -3,29 +3,15 @@ package moviesearch.dto;
 import moviesearch.models.Movie;
 import java.util.List;
 
-/**
- * Data Transfer Object for search results from TMDB API.
- * Wraps the paginated movie search response.
- */
 public class SearchResult {
     private int page;
     private List<Movie> results;
     private int totalPages;
     private int totalResults;
 
-    // Field names matching TMDB API response (for Gson parsing)
-    // Note: Gson uses field names directly, but API returns total_pages and total_results
-    // We'll handle this with custom parsing in MovieService
-
-    /**
-     * Default constructor
-     */
     public SearchResult() {
     }
 
-    /**
-     * Parameterized constructor
-     */
     public SearchResult(int page, List<Movie> results, int totalPages, int totalResults) {
         this.page = page;
         this.results = results;
@@ -33,7 +19,6 @@ public class SearchResult {
         this.totalResults = totalResults;
     }
 
-    // Getters and Setters
     public int getPage() {
         return page;
     }
@@ -66,26 +51,14 @@ public class SearchResult {
         this.totalResults = totalResults;
     }
 
-    /**
-     * Check if there is a next page
-     * @return true if more pages exist
-     */
     public boolean hasNextPage() {
         return page < totalPages;
     }
 
-    /**
-     * Check if there is a previous page
-     * @return true if not on first page
-     */
     public boolean hasPreviousPage() {
         return page > 1;
     }
 
-    /**
-     * Check if results are empty
-     * @return true if no results found
-     */
     public boolean isEmpty() {
         return results == null || results.isEmpty();
     }

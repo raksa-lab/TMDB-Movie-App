@@ -1,28 +1,14 @@
 package moviesearch.models;
 
-/**
- * Abstract parent class representing generic media content.
- * Contains common attributes shared by movies and TV shows.
- */
 public abstract class Media {
     protected int id;
     protected String title;
     protected String releaseDate;
     protected double rating;
 
-    /**
-     * Default constructor
-     */
     public Media() {
     }
 
-    /**
-     * Parameterized constructor
-     * @param id The unique identifier
-     * @param title The title of the media
-     * @param releaseDate The release date
-     * @param rating The rating/vote average
-     */
     public Media(int id, String title, String releaseDate, double rating) {
         this.id = id;
         this.title = title;
@@ -30,7 +16,6 @@ public abstract class Media {
         this.rating = rating;
     }
 
-    // Getters and Setters
     public int getId() {
         return id;
     }
@@ -63,10 +48,6 @@ public abstract class Media {
         this.rating = rating;
     }
 
-    /**
-     * Abstract method to display media type
-     * @return The type of media (Movie, TV Show, etc.)
-     */
     public abstract String getMediaType();
 
     @Override

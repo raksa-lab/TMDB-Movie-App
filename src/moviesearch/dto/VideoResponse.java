@@ -2,25 +2,17 @@ package moviesearch.dto;
 
 import moviesearch.utils.Constants;
 
-/**
- * Data Transfer Object for video/trailer data from TMDB API.
- * Represents a single video (trailer, teaser, clip) from the API response.
- */
 public class VideoResponse {
     private String id;
-    private String key;          // YouTube video ID
-    private String name;         // Video title
-    private String site;         // Platform (YouTube, Vimeo)
-    private String type;         // Type (Trailer, Teaser, Clip)
-    private int size;            // Video quality (360, 480, 720, 1080)
+    private String key;
+    private String name;
+    private String site;
+    private String type;
+    private int size;
 
-    /**
-     * Default constructor
-     */
     public VideoResponse() {
     }
 
-    // Getters and Setters
     public String getId() {
         return id;
     }
@@ -69,26 +61,14 @@ public class VideoResponse {
         this.size = size;
     }
 
-    /**
-     * Check if this is a YouTube video
-     * @return true if hosted on YouTube
-     */
     public boolean isYouTube() {
         return "YouTube".equalsIgnoreCase(site) || "Youtube".equalsIgnoreCase(site);
     }
 
-    /**
-     * Check if this is a trailer
-     * @return true if type is Trailer
-     */
     public boolean isTrailer() {
         return "Trailer".equalsIgnoreCase(type);
     }
 
-    /**
-     * Get the full YouTube URL for this video
-     * @return Full URL to watch the video
-     */
     public String getYouTubeUrl() {
         if (isYouTube() && key != null && !key.isEmpty()) {
             return Constants.YOUTUBE_WATCH_URL + key;

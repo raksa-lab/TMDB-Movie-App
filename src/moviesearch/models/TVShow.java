@@ -1,10 +1,5 @@
 package moviesearch.models;
 
-/**
- * TVShow class extending Media with TV show-specific attributes.
- * Demonstrates the extensibility of the OOP design.
- * Can be used for future expansion to TV show search functionality.
- */
 public class TVShow extends Media {
     private int numberOfSeasons;
     private int numberOfEpisodes;
@@ -12,16 +7,10 @@ public class TVShow extends Media {
     private String overview;
     private String language;
 
-    /**
-     * Default constructor
-     */
     public TVShow() {
         super();
     }
 
-    /**
-     * Parameterized constructor
-     */
     public TVShow(int id, String title, String releaseDate, double rating,
                   int numberOfSeasons, int numberOfEpisodes, String status) {
         super(id, title, releaseDate, rating);
@@ -30,7 +19,6 @@ public class TVShow extends Media {
         this.status = status;
     }
 
-    // Getters and Setters
     public int getNumberOfSeasons() {
         return numberOfSeasons;
     }
@@ -76,10 +64,6 @@ public class TVShow extends Media {
         return "TV Show";
     }
 
-    /**
-     * Get display string for seasons and episodes
-     * @return Formatted string showing seasons and episodes count
-     */
     public String getSeasonsEpisodesDisplay() {
         return String.format("%d Season(s), %d Episode(s)", numberOfSeasons, numberOfEpisodes);
     }

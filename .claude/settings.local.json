@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(curl *)",
-      "Bash(javac -encoding UTF-8 -d out -cp \"lib/gson-2.10.1.jar\" src/moviesearch/*.java src/moviesearch/**/*.java src/moviesearch/**/**/*.java)"
-    ]
-  }
-}

@@ -3,346 +3,292 @@ package moviesearch.ui;
 import moviesearch.dto.SearchResult;
 import moviesearch.models.Movie;
 import moviesearch.utils.Constants;
+import org.nocrala.tools.texttablefmt.CellStyle;
+import org.nocrala.tools.texttablefmt.Table;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-/**
- * Console UI handler for displaying the movie search interface.
- * Handles all user interaction, display formatting, and navigation.
- */
 public class ConsoleUI {
     private final Scanner scanner;
 
-    // ANSI color codes
     private static final String RESET = Constants.ANSI_RESET;
+    private static final String WHITE = Constants.ANSI_WHITE;
     private static final String CYAN = Constants.ANSI_CYAN;
     private static final String YELLOW = Constants.ANSI_YELLOW;
     private static final String GREEN = Constants.ANSI_GREEN;
     private static final String RED = Constants.ANSI_RED;
-    private static final String BOLD = Constants.ANSI_BOLD;
     private static final String PURPLE = Constants.ANSI_PURPLE;
+    private static final String BOLD = Constants.ANSI_BOLD;
 
-    /**
-     * Constructor
-     */
     public ConsoleUI() {
         this.scanner = new Scanner(System.in);
     }
 
-    /**
-     * Display the styled ASCII banner
-     */
     public void displayBanner() {
         clearScreen();
         System.out.println();
         System.out.println(CYAN + BOLD + "╔══════════════════════════════════════════════════════════════════════════╗" + RESET);
-        System.out.println(CYAN + BOLD + "║" + YELLOW + "                        🎬 MOVIE SEARCH SYSTEM 🎬                        " + CYAN + "║" + RESET);
+        System.out.println(CYAN + BOLD + "║" + YELLOW + "                        MOVIE SEARCH SYSTEM                               " + CYAN + "║" + RESET);
         System.out.println(CYAN + BOLD + "║" + GREEN + "                  Your Ultimate Movie Discovery Tool                     " + CYAN + "║" + RESET);
         System.out.println(CYAN + BOLD + "╚══════════════════════════════════════════════════════════════════════════╝" + RESET);
         System.out.println();
     }
 
-    /**
-     * Prompt user to enter a movie title
-     * @return The entered movie title
-     */
     public String promptMovieTitle() {
-        System.out.print(YELLOW + BOLD + "[-] Enter movie title: " + RESET);
+        System.out.println(CYAN + "────────────────────────────────────────────────────────────────────────────" + RESET);
+        System.out.print(YELLOW + BOLD + "Enter movie title: " + RESET);
         String input = scanner.nextLine().trim();
 
         while (input.isEmpty()) {
-            System.out.print(RED + "[!] Title cannot be empty. Enter movie title: " + RESET);
+            System.out.print(RED + "Title cannot be empty. Try again: " + RESET);
             input = scanner.nextLine().trim();
         }
 
         return input;
     }
 
-    /**
-     * Display search results in a formatted table
-     * @param result The search result containing movies
-     */
     public void displaySearchResults(SearchResult result) {
         if (result == null || result.isEmpty()) {
             System.out.println();
-            System.out.println(RED + BOLD + "┌──────────────────────────────────────────────────────────────────────────┐" + RESET);
-            System.out.println(RED + BOLD + "│              No movies found for your search query.                      │" + RESET);
-            System.out.println(RED + BOLD + "└──────────────────────────────────────────────────────────────────────────┘" + RESET);
+            displayMessageBox(RED, "No movies found for your search query.");
             System.out.println();
             return;
         }
 
         System.out.println();
-        displayTableHeader();
-        displayTableRows(result.getResults());
+        displayMessageBox(GREEN, "Found " + result.getTotalResults() + " movie(s)");
+        System.out.println();
+        displayResultsTable(result.getResults());
         displayPagination(result);
         displayNavigationMenu(result);
     }
 
-    /**
-     * Display the table header
-     */
-    private void displayTableHeader() {
-        System.out.println(PURPLE + "┌─────────┬────────────────────────────────────────────────┬──────────────┬────────┬──────────────────────────────────────────┐" + RESET);
-        System.out.printf(PURPLE + "│" + BOLD + "   ID    " + PURPLE + "│" + RESET + BOLD + "                   Title                       " + PURPLE + "│" + RESET + BOLD + " Release Date " + PURPLE + "│" + RESET + BOLD + " Rating " + PURPLE + "│" + RESET + BOLD + "              Trailer URL                 " + PURPLE + "│" + RESET + "%n");
-        System.out.println(PURPLE + "├─────────┼────────────────────────────────────────────────┼──────────────┼────────┼──────────────────────────────────────────┤" + RESET);
-    }
+    private void displayResultsTable(List<Movie> movies) {
+        Table table = new Table(5);
+        CellStyle centered = createCenteredCellStyle();
 
-    /**
-     * Display table rows for movies
-     * @param movies List of movies to display
-     */
-    private void displayTableRows(List<Movie> movies) {
+        table.setColumnWidth(0, 8, 8);
+        table.setColumnWidth(1, 35, 35);
+        table.setColumnWidth(2, 12, 12);
+        table.setColumnWidth(3, 7, 7);
+        table.setColumnWidth(4, 30, 30);
+
+        table.addCell("ID", centered);
+        table.addCell("Title", centered);
+        table.addCell("Release Date", centered);
+        table.addCell("Rating", centered);
+        table.addCell("Trailer URL", centered);
+
         for (Movie movie : movies) {
             String id = String.valueOf(movie.getId());
-            String title = truncate(movie.getTitle(), 44);
-            String releaseDate = movie.getReleaseDate() != null && !movie.getReleaseDate().isEmpty() ?
-                    movie.getReleaseDate() : "N/A";
+            String title = truncate(movie.getTitle(), 32);
+            String releaseDate = movie.getReleaseDate() != null && !movie.getReleaseDate().isEmpty()
+                    ? movie.getReleaseDate() : "N/A";
             String rating = String.format("%.1f", movie.getRating());
-            String trailer = movie.getTrailerUrl() != null ?
-                    truncate(movie.getTrailerUrl().replace("https://www.youtube.com/watch?v=", "youtu.be/"), 40) : "N/A";
+            String trailer = movie.getTrailerUrl() != null
+                    ? truncate(movie.getTrailerUrl().replace("https://www.youtube.com/watch?v=", "youtu.be/"), 28)
+                    : "N/A";
 
-            System.out.printf(CYAN + "│" + RESET + " %7s " + CYAN + "│" + RESET + " %-44s " + CYAN + "│" + RESET + " %-12s " + CYAN + "│" + RESET + " %6s " + CYAN + "│" + RESET + " %-40s " + CYAN + "│" + RESET + "%n",
-                    id, title, releaseDate, rating, trailer);
+            table.addCell(id, centered);
+            table.addCell(title);
+            table.addCell(releaseDate, centered);
+            table.addCell(rating, centered);
+            table.addCell(trailer);
         }
+
+        System.out.println(WHITE + table.render() + RESET);
     }
 
-    /**
-     * Display pagination information
-     * @param result The search result
-     */
     private void displayPagination(SearchResult result) {
-        System.out.println(PURPLE + "└─────────┴────────────────────────────────────────────────┴──────────────┴────────┴──────────────────────────────────────────┘" + RESET);
         System.out.println();
-        System.out.println(GREEN + BOLD + String.format("   Page %d of %d | Total Results: %d",
+        System.out.println(GREEN + BOLD + String.format("Page %d of %d | Total Results: %d",
                 result.getPage(), result.getTotalPages(), result.getTotalResults()) + RESET);
         System.out.println();
     }
 
-    /**
-     * Display navigation menu
-     * @param result Current search result for context
-     */
     private void displayNavigationMenu(SearchResult result) {
-        System.out.println(CYAN + "┌─────────────────────────────────────────────────────────────────────────────────────┐" + RESET);
-        System.out.print(CYAN + "│ " + RESET + BOLD + "[n]" + RESET + " Next  ");
+        Table menuTable = new Table(3);
+        CellStyle centered = createCenteredCellStyle();
 
-        if (result.hasPreviousPage()) {
-            System.out.print(BOLD + "[p]" + RESET + " Previous  ");
-        } else {
-            System.out.print("       ");
-        }
+        menuTable.setColumnWidth(0, 22, 22);
+        menuTable.setColumnWidth(1, 22, 22);
+        menuTable.setColumnWidth(2, 22, 22);
 
-        System.out.print(BOLD + "[g]" + RESET + " Go To Page  ");
-        System.out.print(BOLD + "[md]" + RESET + " Movie Detail  ");
-        System.out.print(BOLD + "[s]" + RESET + " New Search  ");
-        System.out.print(BOLD + "[e]" + RESET + " Exit");
+        menuTable.addCell("[n] Next", centered);
+        menuTable.addCell(result.hasPreviousPage() ? "[p] Previous" : "[p] Previous (N/A)", centered);
+        menuTable.addCell("[g] Go To Page", centered);
+        menuTable.addCell("[md] Movie Detail", centered);
+        menuTable.addCell("[s] New Search", centered);
+        menuTable.addCell("[e] Exit", centered);
 
-        // Padding
-        int remaining = 85 - 6 - 8 - 15 - 17 - 13 - 9 - 6;
-        for (int i = 0; i < remaining; i++) {
-            System.out.print(" ");
-        }
-        System.out.println(CYAN + "│" + RESET);
-        System.out.println(CYAN + "└─────────────────────────────────────────────────────────────────────────────────────┘" + RESET);
+        System.out.println(WHITE + menuTable.render() + RESET);
     }
 
-    /**
-     * Display detailed information for a single movie
-     * @param movie The movie to display
-     */
     public void displayMovieDetails(Movie movie) {
         if (movie == null) {
-            System.out.println(RED + "No movie details available." + RESET);
+            displayMessageBox(RED, "No movie details available.");
             return;
         }
 
         System.out.println();
-        System.out.println(CYAN + BOLD + "╔══════════════════════════════════════════════════════════════════════════╗" + RESET);
-        System.out.println(CYAN + BOLD + "║" + YELLOW + "                         🎬 MOVIE DETAILS 🎬                             " + CYAN + "║" + RESET);
-        System.out.println(CYAN + BOLD + "╠══════════════════════════════════════════════════════════════════════════╣" + RESET);
+        displayMessageBox(PURPLE, "MOVIE DETAILS");
 
-        printDetailLine("ID", String.valueOf(movie.getId()));
-        printDetailLine("Title", movie.getTitle());
-        printDetailLine("Release Date", movie.getReleaseDate() != null ? movie.getReleaseDate() : "N/A");
-        printDetailLine("Rating", formatRating(movie.getRating()));
-        printDetailLine("Language", formatLanguage(movie.getOriginalLanguage()));
+        Table detailsTable = new Table(2);
+        CellStyle centered = createCenteredCellStyle();
+        detailsTable.setColumnWidth(0, 16, 16);
+        detailsTable.setColumnWidth(1, 58, 58);
 
-        // Overview (multi-line)
-        System.out.printf(CYAN + "║" + RESET + "  %-12s" + " ", "Overview:");
-        String overview = movie.getOverview();
-        if (overview == null || overview.isEmpty()) {
-            System.out.println("N/A");
-        } else {
-            System.out.println();
-            // Wrap long text
-            int maxWidth = 68;
-            int start = 0;
-            while (start < overview.length()) {
-                int end = Math.min(start + maxWidth, overview.length());
-                String line = overview.substring(start, end);
-                System.out.printf(CYAN + "║" + RESET + "    %s", line);
-                // Padding
-                int padding = 71 - 4 - line.length();
-                for (int i = 0; i < Math.max(0, padding); i++) {
-                    System.out.print(" ");
-                }
-                System.out.println(CYAN + "║" + RESET);
-                start = end;
-            }
+        addDetailRow(detailsTable, centered, "ID", String.valueOf(movie.getId()));
+        addDetailRow(detailsTable, centered, "Title", movie.getTitle());
+        addDetailRow(detailsTable, centered, "Release Date", movie.getReleaseDate());
+        addDetailRow(detailsTable, centered, "Rating", formatRating(movie.getRating()));
+        addDetailRow(detailsTable, centered, "Language", formatLanguage(movie.getOriginalLanguage()));
+
+        List<String> overviewLines = wrapText(movie.getOverview(), 58);
+        addDetailRow(detailsTable, centered, "Overview", overviewLines.get(0));
+        for (int i = 1; i < overviewLines.size(); i++) {
+            addDetailRow(detailsTable, centered, "", overviewLines.get(i));
         }
 
-        printDetailLine("Trailer", movie.getTrailerUrl() != null ? movie.getTrailerUrl() : "N/A");
+        addDetailRow(detailsTable, centered, "Trailer", movie.getTrailerUrl());
+        System.out.println(WHITE + detailsTable.render() + RESET);
 
-        System.out.println(CYAN + BOLD + "╚══════════════════════════════════════════════════════════════════════════╝" + RESET);
         System.out.println();
-        System.out.println(GREEN + "Press ENTER to return to results..." + RESET);
+        System.out.println(GREEN + BOLD + "Press ENTER to return to results..." + RESET);
         scanner.nextLine();
     }
 
-    /**
-     * Print a single line in the movie detail view
-     */
-    private void printDetailLine(String label, String value) {
-        System.out.printf(CYAN + "║" + RESET + "  " + BOLD + "%-12s" + RESET + " %s", label, value);
-        int padding = 71 - 2 - 12 - 1 - value.length();
-        for (int i = 0; i < Math.max(0, padding); i++) {
-            System.out.print(" ");
-        }
-        System.out.println(CYAN + "║" + RESET);
+    private void addDetailRow(Table table, CellStyle labelStyle, String label, String value) {
+        table.addCell(label, labelStyle);
+        table.addCell((value == null || value.isEmpty()) ? "N/A" : value);
     }
 
-    /**
-     * Get user navigation input
-     * @return The user's choice
-     */
     public String getNavigationChoice() {
-        System.out.print(YELLOW + BOLD + "[>] Enter your choice: " + RESET);
+        System.out.print(YELLOW + BOLD + "Enter your choice: " + RESET);
         return scanner.nextLine().trim().toLowerCase();
     }
 
-    /**
-     * Get movie ID for detail view
-     * @return The movie ID entered by user
-     */
     public int getMovieIdForDetails() {
-        System.out.print(YELLOW + BOLD + "[>] Enter movie ID to view details: " + RESET);
+        System.out.print(YELLOW + BOLD + "Enter movie ID to view details: " + RESET);
         while (true) {
             try {
-                String input = scanner.nextLine().trim();
-                return Integer.parseInt(input);
+                return Integer.parseInt(scanner.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.print(RED + "[!] Invalid ID. Please enter a numeric movie ID: " + RESET);
+                System.out.print(RED + "Invalid ID. Please enter a numeric movie ID: " + RESET);
             }
         }
     }
 
-    /**
-     * Get page number for "Go to page" feature
-     * @param maxPage Maximum valid page number
-     * @return The page number entered by user
-     */
     public int getPageNumber(int maxPage) {
-        System.out.printf(YELLOW + BOLD + "[>] Enter page number (1-%d): " + RESET, maxPage);
+        System.out.printf(YELLOW + BOLD + "Enter page number (1-%d): " + RESET, maxPage);
         while (true) {
             try {
-                String input = scanner.nextLine().trim();
-                int page = Integer.parseInt(input);
+                int page = Integer.parseInt(scanner.nextLine().trim());
                 if (page >= 1 && page <= maxPage) {
                     return page;
-                } else {
-                    System.out.printf(RED + "[!] Invalid page. Enter a number between 1 and %d: " + RESET, maxPage);
                 }
+                System.out.printf(RED + "Invalid page. Enter a number between 1 and %d: " + RESET, maxPage);
             } catch (NumberFormatException e) {
-                System.out.printf(RED + "[!] Invalid input. Enter a number between 1 and %d: " + RESET, maxPage);
+                System.out.printf(RED + "Invalid input. Enter a number between 1 and %d: " + RESET, maxPage);
             }
         }
     }
 
-    /**
-     * Display an error message
-     * @param message The error message
-     */
     public void displayError(String message) {
         System.out.println();
-        System.out.println(RED + BOLD + "┌──────────────────────────────────────────────────────────────────────────┐" + RESET);
-        System.out.printf(RED + BOLD + "│  ERROR: %-63s│%n", truncate(message, 63) + RESET);
-        System.out.println(RED + BOLD + "└──────────────────────────────────────────────────────────────────────────┘" + RESET);
+        displayMessageBox(RED, "ERROR: " + message);
         System.out.println();
     }
 
-    /**
-     * Display a loading message
-     * @param message The loading message
-     */
     public void displayLoading(String message) {
-        System.out.println(YELLOW + "  ⏳ " + message + "..." + RESET);
+        System.out.println(YELLOW + "Loading: " + message + "..." + RESET);
     }
 
-    /**
-     * Display a success message
-     * @param message The success message
-     */
     public void displaySuccess(String message) {
-        System.out.println(GREEN + "  ✓ " + message + RESET);
+        System.out.println(GREEN + "Success: " + message + RESET);
     }
 
-    /**
-     * Display exit message
-     */
     public void displayExitMessage() {
         System.out.println();
-        System.out.println(CYAN + BOLD + "╔══════════════════════════════════════════════════════════════════════════╗" + RESET);
-        System.out.println(CYAN + BOLD + "║" + GREEN + "           Thank you for using Movie Search System! Goodbye! 🎬           " + CYAN + "║" + RESET);
-        System.out.println(CYAN + BOLD + "╚══════════════════════════════════════════════════════════════════════════╝" + RESET);
+        displayMessageBox(CYAN, "Thank you for using Movie Search System! Goodbye!");
         System.out.println();
     }
 
-    /**
-     * Clear the console screen
-     */
     public void clearScreen() {
         try {
             if (System.getProperty("os.name").contains("Windows")) {
                 new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
             } else {
                 System.out.print("\033[H\033[2J");
+                System.out.flush();
             }
         } catch (Exception e) {
-            // If clearing fails, just print some newlines
             for (int i = 0; i < 50; i++) {
                 System.out.println();
             }
         }
     }
 
-    /**
-     * Truncate a string to specified length
-     */
     private String truncate(String str, int maxLength) {
-        if (str == null) return "N/A";
+        if (str == null || str.trim().isEmpty()) return "N/A";
         if (str.length() <= maxLength) return str;
         return str.substring(0, maxLength - 3) + "...";
     }
 
-    /**
-     * Format rating with stars
-     */
+    private void displayMessageBox(String color, String message) {
+        Table messageTable = new Table(1);
+        messageTable.setColumnWidth(0, 74, 74);
+        messageTable.addCell(truncate(message, 74), createCenteredCellStyle());
+        System.out.println(color + BOLD + messageTable.render() + RESET);
+    }
+
+    private CellStyle createCenteredCellStyle() {
+        for (CellStyle.HorizontalAlign align : CellStyle.HorizontalAlign.values()) {
+            if ("center".equalsIgnoreCase(align.name())) {
+                return new CellStyle(align);
+            }
+        }
+        return new CellStyle();
+    }
+
+    private List<String> wrapText(String text, int width) {
+        List<String> lines = new ArrayList<>();
+        String value = (text == null || text.trim().isEmpty()) ? "N/A" : text.trim();
+
+        StringBuilder currentLine = new StringBuilder();
+        String[] words = value.split(" ");
+        for (String word : words) {
+            if (currentLine.length() > 0 && currentLine.length() + word.length() + 1 > width) {
+                lines.add(currentLine.toString());
+                currentLine = new StringBuilder();
+            }
+            if (currentLine.length() > 0) {
+                currentLine.append(' ');
+            }
+            currentLine.append(word);
+        }
+        if (currentLine.length() > 0) {
+            lines.add(currentLine.toString());
+        }
+        if (lines.isEmpty()) {
+            lines.add("N/A");
+        }
+        return lines;
+    }
+
     private String formatRating(double rating) {
-        int fullStars = (int) (rating / 2); // Convert to 5-star scale
+        int fullStars = (int) (rating / 2);
         StringBuilder stars = new StringBuilder();
         for (int i = 0; i < fullStars; i++) {
-            stars.append("⭐");
+            stars.append("*");
         }
         return String.format("%.1f/10 %s", rating, stars.toString());
     }
 
-    /**
-     * Format language code to full name
-     */
     private String formatLanguage(String code) {
-        if (code == null) return "Unknown";
+        if (code == null || code.isEmpty()) return "Unknown";
         switch (code.toLowerCase()) {
             case "en": return "English";
             case "es": return "Spanish";
@@ -359,9 +305,6 @@ public class ConsoleUI {
         }
     }
 
-    /**
-     * Close the scanner
-     */
     public void close() {
         scanner.close();
     }

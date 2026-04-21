@@ -2,10 +2,6 @@ package moviesearch.dto;
 
 import java.util.List;
 
-/**
- * Wrapper class for the videos API response.
- * TMDB returns videos in a "results" array.
- */
 public class VideosList {
     private List<VideoResponse> results;
 
@@ -17,10 +13,6 @@ public class VideosList {
         this.results = results;
     }
 
-    /**
-     * Get the first trailer from the list
-     * @return First YouTube trailer found, or null
-     */
     public VideoResponse getFirstTrailer() {
         if (results == null) {
             return null;
@@ -30,7 +22,6 @@ public class VideosList {
                 return video;
             }
         }
-        // If no trailer, return first YouTube video
         for (VideoResponse video : results) {
             if (video.isYouTube()) {
                 return video;
